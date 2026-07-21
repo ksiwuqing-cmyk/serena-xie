@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PropFin OS — Premium Dashboard Preview</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --bg1:#eaf0ff; --bg2:#f7f3ec;
+    --surface:rgba(255,255,255,.72); --surface-strong:rgba(255,255,255,.92);
+    --border:rgba(15,23,42,.08); --text:#0b1220; --text-soft:#51607a;
+    --accent:#0f9d6b; --accent2:#c8902f; --blur:22px;
+  }
+  .dark{
+    --bg:#070b14; --bg1:#0c1322; --bg2:#0a0f1c;
+    --surface:rgba(255,255,255,.05); --surface-strong:rgba(255,255,255,.08);
+    --border:rgba(255,255,255,.09); --text:#eaf0fb; --text-soft:#93a1bd;
+    --accent:#34d399; --accent2:#e5b567;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Inter","Segoe UI",system-ui,sans-serif; color:var(--text);
+    background:radial-gradient(1200px 600px at 12% -8%,var(--bg1),transparent 60%),
+               radial-gradient(1000px 520px at 100% 0%,var(--bg2),transparent 55%),var(--bg);
+    background-attachment:fixed; min-height:100vh; transition:background .4s ease,color .3s ease;
+  }
+  .glass{background:var(--surface);border:1px solid var(--border);backdrop-filter:blur(var(--blur)) saturate(160%);-webkit-backdrop-filter:blur(var(--blur)) saturate(160%);box-shadow:0 8px 32px rgba(0,0,0,.12);}
+  .magnetic{transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s ease;will-change:transform}
+  .magnetic:hover{transform:translateY(-3px) scale(1.015);box-shadow:0 18px 50px rgba(0,0,0,.22)}
+  .gradient-text{background:linear-gradient(100deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .txt{color:var(--text)} .txt-soft{color:var(--text-soft)} .txt-accent{color:var(--accent)} .hairline{border-color:var(--border)}
+  .layout{display:flex;min-height:100vh}
+  .sidebar{width:248px;flex-shrink:0;display:flex;flex-direction:column;gap:4px;padding:20px;border-right:1px solid var(--border);position:sticky;top:0;height:100vh}
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+  .logo{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,#34d399,#22d3ee);color:#0b1220;font-weight:900;font-size:18px}
+  .nav-btn{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:var(--text-soft);cursor:pointer;font-size:14px;transition:.2s;border:1px solid transparent}
+  .nav-btn:hover{background:rgba(255,255,255,.05);color:var(--text)}
+  .nav-btn.active{background:rgba(255,255,255,.1);color:var(--text);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+  .main{flex:1;min-width:0}
+  .topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid var(--border);backdrop-filter:blur(20px)}
+  .content{padding:24px}
+  .grid{display:grid;gap:20px}
+  .card{border-radius:16px;padding:20px}
+  .stat-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-soft);font-weight:600}
+  .stat-value{font-size:24px;font-weight:600;margin-top:8px}
+  .pill{border-radius:99px;padding:4px 10px;font-size:11px;font-weight:600}
+  .row{display:flex;align-items:center;justify-content:space-between}
+  .badge{border-radius:10px;border:1px solid var(--border);padding:10px 16px}
+  .view{display:none} .view.active{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .theme-menu{position:absolute;right:0;top:42px;width:128px;border-radius:12px;border:1px solid var(--border);background:var(--surface-strong);backdrop-filter:blur(20px);padding:4px;display:none}
+  .theme-menu.open{display:block}
+  .theme-menu button{display:block;width:100%;text-align:left;padding:8px 12px;border-radius:8px;background:none;border:none;color:var(--text);font-size:13px;cursor:pointer}
+  .theme-menu button:hover{background:rgba(255,255,255,.1)}
+  .rel{position:relative}
+  input,textarea{font-family:inherit}
+  .chat-box{height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding-right:4px}
+  .bubble{max-width:80%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.5}
+  .u{background:linear-gradient(135deg,#34d399,#22d3ee);color:#0b1220;align-self:flex-end}
+  .a{background:var(--surface);border:1px solid var(--border);color:var(--text);align-self:flex-start}
+  .chip{border-radius:99px;border:1px solid var(--border);background:var(--surface);color:var(--text-soft);padding:4px 12px;font-size:12px;cursor:pointer}
+  .chip:hover{background:rgba(255,255,255,.1)}
+  .doc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+  @media(max-width:820px){.sidebar{display:none}.stat-row{grid-template-columns:1fr 1fr!important}}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar glass">
+    <div class="brand">
+      <div class="logo">P</div>
+      <div><div style="font-weight:600;font-size:14px" class="txt">PropFin OS</div><div style="font-size:11px" class="txt-soft">Property Finance OS</div></div>
+    </div>
+    <div class="nav-btn active" data-view="dashboard">▦ Dashboard</div>
+    <div class="nav-btn" data-view="properties">🏠 Properties</div>
+    <div class="nav-btn" data-view="bills">🧾 Bills</div>
+    <div class="nav-btn" data-view="documents">📁 Documents</div>
+    <div class="nav-btn" data-view="assistant">✦ AI Assistant</div>
+    <div style="margin-top:auto;font-size:11px;line-height:1.6" class="txt-soft glass card">MVP prototype · mock data<br>AI CFO · Property Manager · Analyst</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar glass">
+      <div><h1 id="pageTitle" style="font-size:20px;font-weight:600;margin:0" class="txt">Dashboard</h1><p id="pageSub" style="font-size:13px;margin:2px 0 0" class="txt-soft">AI CFO · your portfolio at a glance</p></div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="pill" style="border:1px solid rgba(52,211,153,.3);background:rgba(52,211,153,.1);color:#6ee7b7">● AI agents online</div>
+        <div class="rel">
+          <button id="themeBtn" class="chip" style="display:flex;align-items:center;gap:6px">🖥️ <span id="themeLabel">System</span></button>
+          <div id="themeMenu" class="theme-menu">
+            <button data-mode="light">☀️ Light</button>
+            <button data-mode="dark">🌙 Dark</button>
+            <button data-mode="system">🖥️ System</button>
+          </div>
+        </div>
+        <div class="logo" style="width:36px;height:36px;font-size:14px">S</div>
+      </div>
+    </header>
+    <div class="content" id="content"><!-- VIEWS RENDERED BY JS --></div>
+  </div>
+</div>
+<script>
+"use strict";
+const $ = (s, r=document)=>r.querySelector(s);
+const fmt = n => "$"+n.toLocaleString("en-AU",{maximumFractionDigits:0});
+const fmt2 = n => "$"+n.toLocaleString("en-AU",{minimumFractionDigits:2,maximumFractionDigits:2});
+
+const PROPERTIES = [
+  {id:"P1",address:"12 Ocean St, Bondi NSW 2026",owner:"Sean Wu PTY LTD",purchase:"2021-03-12",value:2450000,rent:1150000,occ:"tenant",loan:1120000,exp:38420,growth:7.8},
+  {id:"P2",address:"88 Beach Rd, Bondi NSW 2026",owner:"Sean Wu PTY LTD",purchase:"2019-11-01",value:1980000,rent:920000,occ:"tenant",loan:740000,exp:29110,growth:6.2},
+  {id:"P3",address:"5 Harbour Vista, Manly NSW 2095",owner:"Wu Family Trust",purchase:"2022-06-20",value:3120000,rent:1360000,occ:"owner",loan:1540000,exp:44900,growth:9.1},
+  {id:"P4",address:"23 Blue St, North Sydney NSW 2060",owner:"Sean Wu PTY LTD",purchase:"2020-02-14",value:1640000,rent:760000,occ:"vacant",loan:610000,exp:22340,growth:4.5},
+];
+const BILLS = [
+  {id:"b1",issuer:"City of Sydney Council",cat:"Council",prop:"P1",amt:1250,gst:113.64,due:"2025-08-15",conf:1.0,status:"accepted"},
+  {id:"b2",issuer:"Sydney Water",cat:"Water",prop:"P1",amt:188.2,due:"2025-08-20",conf:0.98,status:"accepted"},
+  {id:"b3",issuer:"Origin Energy",cat:"Electricity",prop:"P2",amt:142.55,due:"2025-08-22",conf:0.99,status:"accepted"},
+  {id:"b4",issuer:"NRMA Insurance",cat:"Insurance",prop:"P3",amt:2100,due:"2025-09-01",conf:0.97,status:"review"},
+  {id:"b5",issuer:"ANZ Home Loan",cat:"Mortgage",prop:"P1",amt:5240,due:"2025-08-31",conf:1.0,status:"accepted"},
+  {id:"b6",issuer:"Owners Corporation",cat:"Body Corp",prop:"P4",amt:640,due:"2025-09-10",conf:0.94,status:"review"},
+  {id:"b7",issuer:"Revenue NSW",cat:"Land Tax",prop:"P2",amt:3350,due:"2025-08-18",conf:0.99,status:"accepted"},
+  {id:"b8",issuer:"Origin Energy",cat:"Electricity",prop:"P2",amt:1430,due:"2025-09-05",conf:0.91,status:"anomaly"},
+  {id:"b9",issuer:"Telstra",cat:"Internet",prop:"P1",amt:89.95,due:"2025-09-12",conf:1.0,status:"accepted"},
+  {id:"b10",issuer:"City of Sydney Council",cat:"Council",prop:"P1",amt:1250,due:"2025-08-15",conf:1.0,status:"duplicate"},
+  {id:"b11",issuer:"AGL",cat:"Gas",prop:"P3",amt:95.4,due:"2025-09-08",conf:0.96,status:"accepted"},
+  {id:"b12",issuer:"Ray White PM",cat:"PM Fee",prop:"P2",amt:410,due:"2025-08-25",conf:1.0,status:"accepted"},
+  {id:"b13",issuer:"NRMA Insurance",cat:"Insurance",prop:"P1",amt:1980,due:"2025-09-15",conf:0.98,status:"accepted"},
+  {id:"b14",issuer:"ABC Repairs",cat:"Repair",prop:"P4",amt:560,due:"2025-08-28",conf:0.92,status:"review"},
+];
+const REMINDERS = [
+  {p:"P2",t:"Electricity due (Origin)",due:"2025-08-22",k:"soon",amt:142.55},
+  {p:"P2",t:"Land Tax due (Revenue NSW)",due:"2025-08-18",k:"overdue",amt:3350},
+  {p:"P1",t:"Council due (City of Sydney)",due:"2025-08-15",k:"overdue",amt:1250},
+  {p:"P1",t:"Mortgage repayment (ANZ)",due:"2025-08-31",k:"soon",amt:5240},
+  {p:"P3",t:"Insurance renewal (NRMA)",due:"2025-09-01",k:"soon",amt:2100},
+];
+const INSIGHTS = [
+  {tone:"warn",text:"P2 electricity bill is 10x the category median — possible anomaly, flagged for review."},
+  {tone:"warn",text:"3 overdue bills totalling $4,600 — recommend scheduling payments this week."},
+  {tone:"good",text:"P3 (Manly) shows strongest capital growth at 9.1% YoY."},
+  {tone:"info",text:"P4 (North Sydney) is vacant — consider reviewing rental yield strategy."},
+];
+const DOCS = [
+  {n:"Council Rates 2025.pdf",ty:"PDF",p:"P1",tag:"Council",s:"240 KB"},
+  {n:"ANZ Loan Statement Aug.pdf",ty:"PDF",p:"P1",tag:"Mortgage",s:"180 KB"},
+  {n:"NRMA Insurance Policy.pdf",ty:"PDF",p:"P3",tag:"Insurance",s:"1.2 MB"},
+  {n:"Tenant Lease Agreement.docx",ty:"DOCX",p:"P2",tag:"Tenant",s:"88 KB"},
+  {n:"Water Bill Q2.pdf",ty:"PDF",p:"P1",tag:"Water",s:"120 KB"},
+  {n:"BAS June Quarter.pdf",ty:"PDF",p:"ALL",tag:"BAS",s:"320 KB"},
+  {n:"Building Inspection.jpg",ty:"IMG",p:"P4",tag:"Photo",s:"2.4 MB"},
+  {n:"Depreciation Schedule.xlsx",ty:"XLSX",p:"P3",tag:"Tax",s:"54 KB"},
+  {n:"Council Letter (scan).pdf",ty:"PDF",p:"P2",tag:"Council",s:"960 KB"},
+];
+
+function sparkline(data,color,w,h){
+  const max=Math.max(...data),min=Math.min(...data),span=(max-min)||1,step=w/(data.length-1);
+  const pts=data.map((v,i)=>`${(i*step).toFixed(1)},${(h-((v-min)/span)*(h-4)-2).toFixed(1)}`).join(" ");
+  const area=`0,${h} ${pts} ${w},${h}`;
+  return `<svg width="${w}" height="${h}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity=".35"/><stop offset="100%" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><polygon points="${area}" fill="url(#g)"/><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+function statusBadge(s){
+  if(s==="anomaly")return '<span class="pill" style="border:1px solid rgba(244,63,94,.4);background:rgba(244,63,94,.12);color:#fda4af">anomaly</span>';
+  if(s==="duplicate")return '<span class="pill" style="border:1px solid rgba(167,139,250,.4);background:rgba(167,139,250,.12);color:#c4b5fd">duplicate</span>';
+  if(s==="review")return '<span class="pill" style="border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.12);color:#fcd34d">review</span>';
+  return '<span class="pill" style="border:1px solid rgba(52,211,153,.4);background:rgba(52,211,153,.12);color:#6ee7b7">accepted</span>';
+}
+
+function viewDashboard(){
+  const portfolio=PROPERTIES.reduce((a,p)=>a+p.value,0);
+  const rent=PROPERTIES.reduce((a,p)=>a+p.rent,0);
+  const pending=BILLS.filter(b=>b.status==="review"||b.status==="anomaly"||b.status==="duplicate").length;
+  const over=REMINDERS.filter(r=>r.k==="overdue");
+  return `
+  <div class="grid" style="grid-template-columns:repeat(4,1fr)">
+    <div class="card glass magnetic"><div class="stat-label">Portfolio Value</div><div class="stat-value">${fmt(portfolio)}</div><div style="color:#34d399;font-size:12px">▲ 6.9% YoY</div></div>
+    <div class="card glass magnetic"><div class="stat-label">Annual Rent</div><div class="stat-value">${fmt(rent)}</div><div style="color:#34d399;font-size:12px">▲ 4.1% YoY</div></div>
+    <div class="card glass magnetic"><div class="stat-label">Pending Review</div><div class="stat-value">${pending}</div><div class="txt-soft" style="font-size:12px">needs attention</div></div>
+    <div class="card glass magnetic"><div class="stat-label">Overdue</div><div class="stat-value">${over.length}</div><div class="txt-soft" style="font-size:12px">${fmt(over.reduce((a,r)=>a+r.amt,0))}</div></div>
+  </div>
+  <div class="grid" style="grid-template-columns:2fr 1fr;margin-top:20px">
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <div class="card glass">
+        <div class="row" style="margin-bottom:8px"><h2 class="txt" style="font-size:14px;margin:0">Net Cashflow (12mo)</h2><span class="txt-soft" style="font-size:12px">monthly, AUD</span></div>
+        ${sparkline([-8200,-7900,-8100,-7600,-7400,-7100,-7300,-6800,-7000,-6600,-6900,-6400],"#34d399",520,80)}
+        <div class="txt-soft" style="font-size:12px;margin-top:8px;display:flex;gap:24px"><span>Income ${fmt(1260000)}</span><span>Expenses ${fmt(1840000)}</span><span class="txt-accent">Trending up ▲</span></div>
+      </div>
+      <div class="card glass">
+        <h2 class="txt" style="font-size:14px;margin:0 0 12px">Upcoming & Overdue</h2>
+        ${REMINDERS.map(r=>{const tone=r.k==="overdue"?"border:1px solid rgba(244,63,94,.4);background:rgba(244,63,94,.05)":r.k==="soon"?"border:1px solid rgba(251,191,36,.3);background:rgba(251,191,36,.05)":"border:1px solid var(--border)";const addr=PROPERTIES.find(p=>p.id===r.p).address;return `<div class="badge" style="${tone};margin-bottom:8px"><div class="row"><div><div class="txt" style="font-size:14px">${r.t}</div><div class="txt-soft" style="font-size:12px">${addr} · due ${r.due}</div></div><div class="txt" style="font-weight:600;font-size:14px">${fmt(r.amt)}</div></div></div>`}).join("")}
+      </div>
+      <div class="card glass">
+        <h2 class="txt" style="font-size:14px;margin:0 0 12px">AI Insights</h2>
+        ${INSIGHTS.map(i=>{const c=i.tone==="warn"?"border:1px solid rgba(251,191,36,.3);color:#fcd34d":i.tone==="good"?"border:1px solid rgba(52,211,153,.3);color:#6ee7b7":"border:1px solid var(--border);color:var(--text-soft)";return `<div class="badge" style="${c};margin-bottom:8px;font-size:14px">${i.text}</div>`}).join("")}
+      </div>
+    </div>
+    <div class="card glass" style="height:640px;display:flex;flex-direction:column">
+      <h2 class="txt" style="font-size:14px;margin:0 0 12px">AI Assistant</h2>
+      <div id="chat" class="chat-box"></div>
+      <div id="chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
+      <form id="chatForm" style="display:flex;gap:8px;margin-top:8px">
+        <input id="chatInput" placeholder="Ask about your portfolio…" style="flex:1;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:12px;padding:10px 14px;font-size:14px;outline:none" />
+        <button type="submit" style="border:none;border-radius:12px;background:linear-gradient(135deg,#34d399,#22d3ee);color:#0b1220;font-weight:600;padding:10px 16px;font-size:14px;cursor:pointer">Send</button>
+      </form>
+    </div>
+  </div>`;
+}
+function viewProperties(){
+  return `<div class="doc-grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${PROPERTIES.map(p=>{const eq=p.value-p.loan;const lvr=((p.loan/p.value)*100).toFixed(0);const occ=p.occ==="tenant"?"background:rgba(52,211,153,.15);color:#6ee7b7":p.occ==="vacant"?"background:rgba(244,63,94,.15);color:#fda4af":"background:rgba(34,211,238,.15);color:#67e8f9";return `<div class="card glass magnetic"><div class="row"><div><div class="txt" style="font-weight:600">${p.address}</div><div class="txt-soft" style="font-size:12px">${p.owner} · bought ${p.purchase}</div></div><span class="pill" style="${occ}">${p.occ}</span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;font-size:14px"><div><div class="txt-soft" style="font-size:11px">Current Value</div><div class="txt" style="font-weight:600">${fmt(p.value)}</div></div><div><div class="txt-soft" style="font-size:11px">Equity</div><div class="txt" style="font-weight:600">${fmt(eq)}</div></div><div><div class="txt-soft" style="font-size:11px">Annual Rent</div><div class="txt" style="font-weight:600">${fmt(p.rent)}</div></div><div><div class="txt-soft" style="font-size:11px">Loan (LVR ${lvr}%)</div><div class="txt" style="font-weight:600">${fmt(p.loan)}</div></div></div><div style="display:flex;align-items:center;gap:8px;margin-top:16px"><span class="txt-soft" style="font-size:12px">Cap growth</span><span class="txt-accent" style="font-weight:600">+${p.growth}%</span><span class="txt-soft" style="font-size:12px;margin-left:auto">YTD exp ${fmt(p.exp)}</span></div></div>`}).join("")}</div>`;
+}
+function viewBills(){
+  return `<div class="card glass" style="padding:0;overflow:hidden"><div style="display:grid;grid-template-columns:1.4fr 1fr .8fr .8fr .7fr;gap:12px;padding:12px 20px;border-bottom:1px solid var(--border);font-size:11px;text-transform:uppercase;letter-spacing:.06em" class="txt-soft"><span>Issuer / Category</span><span>Property</span><span>Amount</span><span>Due</span><span>Status</span></div>${BILLS.map(b=>`<div style="display:grid;grid-template-columns:1.4fr 1fr .8fr .8fr .7fr;gap:12px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--border);font-size:14px" class="txt"><div><div>${b.issuer}</div><div class="txt-soft" style="font-size:12px">${b.cat} · ${b.conf.toFixed(2)} conf</div></div><div class="txt-soft">${b.prop}</div><div style="font-weight:600">${fmt2(b.amt)}</div><div class="txt-soft">${b.due}</div><div>${statusBadge(b.status)}</div></div>`).join("")}</div>`;
+}
+function viewDocuments(){
+  return `<div class="badge glass" style="display:flex;align-items:center;gap:8px;margin-bottom:16px"><span class="txt-soft">🔍</span><input id="docSearch" placeholder="Search documents, properties, references…" style="flex:1;background:transparent;border:none;color:var(--text);font-size:14px;outline:none" /></div><div class="doc-grid" id="docGrid">${DOCS.map(d=>{const tc=d.ty==="PDF"?"color:#fda4af":d.ty==="DOCX"?"color:#67e8f9":d.ty==="XLSX"?"color:#6ee7b7":"color:#c4b5fd";return `<div class="card glass magnetic"><div class="row"><div style="width:40px;height:40px;display:grid;place-items:center;border-radius:8px;background:rgba(255,255,255,.1);font-size:11px;font-weight:700" class="txt-soft">${d.ty}</div><span style="font-size:12px;font-weight:600;${tc}">${d.tag}</span></div><div class="txt" style="font-size:14px;margin-top:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${d.n}">${d.n}</div><div class="txt-soft" style="font-size:12px;display:flex;justify-content:space-between;margin-top:4px"><span>Property ${d.p}</span><span>${d.s}</span></div></div>`}).join("")}</div>`;
+}
+function viewAssistant(){
+  return `<div style="max-width:640px;margin:0 auto"><div class="card glass" style="height:70vh;display:flex;flex-direction:column"><div id="chat2" class="chat-box"></div><div id="chips2" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div><form id="chatForm2" style="display:flex;gap:8px;margin-top:8px"><input id="chatInput2" placeholder="Ask about your portfolio…" style="flex:1;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:12px;padding:10px 14px;font-size:14px;outline:none" /><button type="submit" style="border:none;border-radius:12px;background:linear-gradient(135deg,#34d399,#22d3ee);color:#0b1220;font-weight:600;padding:10px 16px;font-size:14px;cursor:pointer">Send</button></form></div></div>`;
+}
+
+const VIEWS={
+  dashboard:{t:"Dashboard",s:"AI CFO · your portfolio at a glance",fn:viewDashboard},
+  properties:{t:"Properties",s:PROPERTIES.length+" assets under management",fn:viewProperties},
+  bills:{t:"Bills",s:BILLS.length+" bills · AI extracted",fn:viewBills},
+  documents:{t:"Document Center",s:"AI-classified · full-text search ready",fn:viewDocuments},
+  assistant:{t:"AI Assistant",s:"Ask about portfolio, bills, cashflow, reports",fn:viewAssistant},
+};
+function render(view){
+  const v=VIEWS[view];
+  $("#content").innerHTML=`<div class="view active">${v.fn()}</div>`;
+  $("#pageTitle").textContent=v.t; $("#pageSub").textContent=v.s;
+  if(view==="dashboard"||view==="assistant") initChat(view);
+  if(view==="documents") initSearch();
+}
+function initSearch(){
+  const inp=$("#docSearch"); if(!inp)return;
+  inp.addEventListener("input",()=>{
+    const q=inp.value.toLowerCase();
+    document.querySelectorAll("#docGrid > div").forEach((el,i)=>{el.style.display=DOCS[i].n.toLowerCase().includes(q)||DOCS[i].tag.toLowerCase().includes(q)||DOCS[i].p.toLowerCase().includes(q)?"":"none";});
+  });
+}
+
+function aiAnswer(q){
+  const s=q.toLowerCase();
+  if(s.includes("repair")&&s.includes("highest"))return "Based on YTD data, P4 (North Sydney) has the highest repair spend. The most recent repair was ABC Repairs for $560 on 2025-08-28 (confidence 0.92, pending review).";
+  if(s.includes("council")&&(s.includes("how much")||s.includes("total")))return "Council rates paid this financial year total $2,500 across P1 (City of Sydney, $1,250 x2 — one flagged as duplicate).";
+  if(s.includes("refinanc"))return "P1 (Bondi) loan balance is $1.12M at ~5.6% est. With 7.8% capital growth, it is the strongest refinancing candidate to release equity. Want a comparison report?";
+  if(s.includes("report")||s.includes("报告"))return "I can generate a property report. Pick a property (P1–P4) and I'll produce rental income, expenses, cashflow, ROI and capital growth summary.";
+  if(s.includes("cashflow")||s.includes("现金流"))return "Portfolio monthly net cashflow is approx -$8.2k before tax, driven by mortgage repayments. Rental income covers ~62% of holding costs.";
+  return "I'm the PropFin AI Assistant. Ask me: which property has the highest repair cost, council totals this year, refinancing opportunities, or request a property report.";
+}
+const SUGS=["Which property had the highest repair cost?","How much council did we pay this year?","Which loan is best for refinancing?","Generate a property report"];
+function addMsg(box,role,text){const d=document.createElement("div");d.className="bubble "+(role==="u"?"u":"a");d.textContent=text;box.appendChild(d);box.scrollTop=box.scrollHeight;}
+function initChat(view){
+  const box=$("#chat"+(view==="assistant"?"2":""));
+  const form=$("#chatForm"+(view==="assistant"?"2":""));
+  const input=$("#chatInput"+(view==="assistant"?"2":""));
+  const chips=$("#chips"+(view==="assistant"?"2":""));
+  if(!box)return;
+  if(!box.dataset.init){box.dataset.init="1";addMsg(box,"a","Hi, I'm your PropFin AI Assistant. Ask me anything about your portfolio, bills, or cashflow.");SUGS.forEach(s=>{const c=document.createElement("button");c.className="chip";c.textContent=s;c.onclick=()=>send(s);chips.appendChild(c);});}
+  function send(q){if(!q.trim())return;addMsg(box,"u",q);const r=aiAnswer(q);setTimeout(()=>addMsg(box,"a",r),450);input.value="";}
+  form.onsubmit=e=>{e.preventDefault();send(input.value);};
+}
+
+// Theme
+function applyTheme(m){const dark=m==="dark"||(m==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",dark);document.documentElement.style.colorScheme=dark?"dark":"light";const lbl=m==="system"?"System":m==="dark"?"Dark":"Light";const ic=m==="system"?"🖥️":m==="dark"?"🌙":"☀️";$("#themeLabel").textContent=lbl;$("#themeBtn").firstChild.textContent=ic+" ";localStorage.setItem("propfin-theme",m);}
+const saved=localStorage.getItem("propfin-theme")||"system";applyTheme(saved);
+$("#themeBtn").onclick=()=>$("#themeMenu").classList.toggle("open");
+document.querySelectorAll("#themeMenu button").forEach(b=>b.onclick=()=>{applyTheme(b.dataset.mode);$("#themeMenu").classList.remove("open");});
+document.addEventListener("click",e=>{if(!e.target.closest(".rel"))$("#themeMenu").classList.remove("open");});
+
+// Nav
+document.querySelectorAll(".nav-btn").forEach(b=>b.onclick=()=>{document.querySelectorAll(".nav-btn").forEach(x=>x.classList.remove("active"));b.classList.add("active");render(b.dataset.view);});
+render("dashboard");
+</script>
+</body>
+</html>
